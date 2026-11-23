@@ -2,6 +2,12 @@
 
 declare(strict_types=1);
 
+/**
+ * Adding a check or a stack: see CONTRIBUTING.md ("Adding a check or a stack").
+ * Besides an entry here, a new `ecosystem` value needs the TypeScript `Check` type and the
+ * grouping in Projects/Show.vue, and hookify-cli's tests list the commands too.
+ */
+
 namespace App\Support;
 
 /**

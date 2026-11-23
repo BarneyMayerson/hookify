@@ -1,0 +1,100 @@
+name: Add a stack or a check
+description: Propose a new language stack or a new check, and say whether you can send a pull request.
+title: "[Add stack] "
+labels: ["add-stack"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Hookify's checks come from a fixed catalog. There is deliberately no way to enter a
+        custom command, because every command in the catalog runs on developers' machines at
+        each commit. That is why new checks are reviewed carefully, and why a few details below
+        matter.
+
+        Before you open this issue, please look through the open issues and the catalog
+        (`App\Support\ChecksCatalog`) to see whether the check is already there or requested.
+  - type: dropdown
+    id: scope
+    attributes:
+      label: What are you proposing?
+      options:
+        - A new stack (a language or ecosystem Hookify doesn't cover yet)
+        - A new check for a stack that is already covered
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: Stack and tool
+      placeholder: "Python: ruff"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: >-
+        The exact command the hook should run from the repository root. It must be
+        non-interactive, must not modify files (use the tool's check mode), must not download
+        anything, and must exit with a non-zero status on failure.
+      render: shell
+      placeholder: ruff check .
+    validations:
+      required: true
+  - type: dropdown
+    id: hook
+    attributes:
+      label: Which hook should run it?
+      options:
+        - pre-commit
+        - commit-msg
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is the tool installed in a project?
+      description: This decides whether the check can ever be enabled by default.
+      options:
+        - As a project dependency (composer or npm), so it is found in vendor/bin or node_modules/.bin
+        - As a standalone binary installed on the developer's machine
+        - Some other way (explain below)
+    validations:
+      required: true
+  - type: dropdown
+    id: config
+    attributes:
+      label: Does it need its own config file in the repository to run?
+      options:
+        - "No"
+        - "Yes"
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: speed
+    attributes:
+      label: How long does it take on a mid-sized project?
+      description: Hooks run at every commit, so slow checks are a poor fit.
+      options:
+        - Under 2 seconds
+        - 2 to 10 seconds
+        - More than 10 seconds
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful?
+      description: Who uses this tool, and what does it catch before code reaches review?
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Before you submit
+      options:
+        - label: I checked that the check is not already in the catalog or in another open issue.
+          required: true
+        - label: I'm willing to send a pull request (see CONTRIBUTING.md).
+          required: false
