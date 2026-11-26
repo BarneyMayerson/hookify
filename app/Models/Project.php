@@ -49,6 +49,14 @@ class Project extends Model
     }
 
     /**
+     * @return HasMany<ProjectConfig, $this>
+     */
+    public function configs(): HasMany
+    {
+        return $this->hasMany(ProjectConfig::class);
+    }
+
+    /**
      * @return HasMany<ProjectRule, $this>
      */
     public function rules(): HasMany
