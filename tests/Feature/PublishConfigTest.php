@@ -6,8 +6,8 @@ use App\Actions\PublishConfig;
 use App\Models\Project;
 use App\Support\ConfigCatalog;
 
-describe('PublishConfig', function (): void {
-    it('creates revision 1 on the first publish', function (): void {
+describe('PublishConfig', function () {
+    it('creates revision 1 on the first publish', function () {
         $project = Project::factory()->create();
 
         $config = (new PublishConfig)($project, 'pint', '{"preset":"laravel"}');
@@ -17,7 +17,7 @@ describe('PublishConfig', function (): void {
             ->and($config->revisions->first()->hash)->toBe(ConfigCatalog::hash('{"preset":"laravel"}'));
     });
 
-    it('does not create a new revision for identical content', function (): void {
+    it('does not create a new revision for identical content', function () {
         $project = Project::factory()->create();
 
         (new PublishConfig)($project, 'pint', '{"preset":"laravel"}');
@@ -27,7 +27,7 @@ describe('PublishConfig', function (): void {
             ->and($config->revisions()->count())->toBe(1);
     });
 
-    it('keeps old revisions when the content changes', function (): void {
+    it('keeps old revisions when the content changes', function () {
         $project = Project::factory()->create();
 
         (new PublishConfig)($project, 'pint', '{"preset":"laravel"}');
@@ -38,7 +38,7 @@ describe('PublishConfig', function (): void {
             ->toBe(['{"preset":"laravel"}', '{"preset":"psr12"}']);
     });
 
-    it('treats CRLF and LF content as identical', function (): void {
+    it('treats CRLF and LF content as identical', function () {
         $project = Project::factory()->create();
 
         (new PublishConfig)($project, 'phpstan', "level: 8\r\npaths:\r\n  - app\r\n");
@@ -47,7 +47,7 @@ describe('PublishConfig', function (): void {
         expect($config->revision)->toBe(1);
     });
 
-    it('keeps configs of different tools independent', function (): void {
+    it('keeps configs of different tools independent', function () {
         $project = Project::factory()->create();
 
         (new PublishConfig)($project, 'pint', '{"preset":"laravel"}');

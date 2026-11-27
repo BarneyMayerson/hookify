@@ -17,8 +17,8 @@ function cliAuthHeaders(string $projectToken): array
     return ['Authorization' => 'Bearer '.$projectToken];
 }
 
-describe('GET /api/v1/configs', function (): void {
-    it('returns current content, hash and earlier revision hashes', function (): void {
+describe('GET /api/v1/configs', function () {
+    it('returns current content, hash and earlier revision hashes', function () {
         [$project, $token] = Project::createWithToken(User::factory()->create(), 'Acme');
 
         (new PublishConfig)($project, 'pint', '{"preset":"laravel"}');
@@ -34,7 +34,7 @@ describe('GET /api/v1/configs', function (): void {
             ->assertJsonPath('configs.0.content', '{"preset":"psr12"}');
     });
 
-    it('returns configs in catalog order', function (): void {
+    it('returns configs in catalog order', function () {
         [$project, $token] = Project::createWithToken(User::factory()->create(), 'Acme');
 
         (new PublishConfig)($project, 'gitleaks', 'title = "x"');
@@ -46,7 +46,7 @@ describe('GET /api/v1/configs', function (): void {
             ->assertJsonPath('configs.1.tool', 'gitleaks');
     });
 
-    it('does not leak configs of other projects', function (): void {
+    it('does not leak configs of other projects', function () {
         [, $token] = Project::createWithToken(User::factory()->create(), 'Acme');
 
         (new PublishConfig)(Project::factory()->create(), 'pint', '{"preset":"laravel"}');
