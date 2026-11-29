@@ -31,7 +31,8 @@ describe('GET /api/v1/configs', function () {
             ->assertJsonPath('configs.0.revision', 2)
             ->assertJsonPath('configs.0.hash', ConfigCatalog::hash('{"preset":"psr12"}'))
             ->assertJsonPath('configs.0.known_hashes', [ConfigCatalog::hash('{"preset":"laravel"}')])
-            ->assertJsonPath('configs.0.content', '{"preset":"psr12"}');
+            // Stored content is normalized: LF endings and one trailing newline.
+            ->assertJsonPath('configs.0.content', ConfigCatalog::normalize('{"preset":"psr12"}'));
     });
 
     it('returns configs in catalog order', function () {

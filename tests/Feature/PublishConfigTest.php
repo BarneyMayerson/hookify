@@ -35,7 +35,7 @@ describe('PublishConfig', function () {
 
         expect($config->revision)->toBe(2)
             ->and($config->revisions()->orderBy('revision')->pluck('content')->all())
-            ->toBe(['{"preset":"laravel"}', '{"preset":"psr12"}']);
+            ->toBe(["{\"preset\":\"laravel\"}\n", "{\"preset\":\"psr12\"}\n"]);
     });
 
     it('treats CRLF and LF content as identical', function () {
@@ -43,6 +43,23 @@ describe('PublishConfig', function () {
 
         (new PublishConfig)($project, 'phpstan', "level: 8\r\npaths:\r\n  - app\r\n");
         $config = (new PublishConfig)($project, 'phpstan', "level: 8\npaths:\n  - app\n");
+
+        expect($config->revision)->toBe(1);
+    });
+
+    it('stores LF line endings and exactly one trailing newline', function () {
+        $project = Project::factory()->create();
+
+        $config = (new PublishConfig)($project, 'phpstan', "level: 8\r\npaths:\r\n  - app\r\n\r\n\r\n");
+
+        expect($config->current->content)->toBe("level: 8\npaths:\n  - app\n");
+    });
+
+    it('treats content differing only in trailing newlines as identical', function () {
+        $project = Project::factory()->create();
+
+        (new PublishConfig)($project, 'phpstan', 'level: 8');
+        $config = (new PublishConfig)($project, 'phpstan', "level: 8\n\n");
 
         expect($config->revision)->toBe(1);
     });

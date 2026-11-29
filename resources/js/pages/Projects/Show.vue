@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, Save, AlertTriangle, Trash2 } from '@lucide/vue';
+import { ArrowLeft, Save, AlertTriangle, Trash2, FileCog } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import GitHubRepoPicker from '@/components/Projects/GitHubRepoPicker.vue';
@@ -19,6 +19,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { dashboard } from '@/routes';
 import { destroy, index } from '@/routes/projects';
+import { index as configsIndex } from '@/routes/projects/configs';
 import { update } from '@/routes/projects/rules';
 import type { Project, Check } from '@/types';
 
@@ -82,7 +83,7 @@ function deleteProject() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl space-y-8 p-6">
+  <div class="mx-auto w-full max-w-7xl space-y-8 p-6">
     <!-- Header -->
     <div
       class="border-border flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between"
@@ -245,6 +246,27 @@ function deleteProject() {
         </div>
       </div>
     </form>
+
+    <!-- Shared configs -->
+    <div
+      class="bg-card border-border flex flex-col gap-3 rounded-xl border p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div class="space-y-1">
+        <h2 class="text-foreground text-sm font-semibold">Shared configs</h2>
+        <p class="text-muted-foreground text-xs">
+          Publish <code class="font-mono">pint.json</code>,
+          <code class="font-mono">phpstan.neon</code> and other tool configs once. Every developer
+          gets them with <code class="font-mono">npx hookify-cli configs</code>.
+        </p>
+      </div>
+
+      <Button as-child variant="outline" size="sm" class="gap-1.5">
+        <Link :href="configsIndex(project.id).url">
+          <FileCog class="size-4" />
+          Manage configs
+        </Link>
+      </Button>
+    </div>
 
     <ProjectTokenCard :project />
 

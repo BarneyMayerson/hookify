@@ -51,3 +51,11 @@ export interface GitHubRepository {
   full_name: string;
   private: boolean;
 }
+
+export interface ProjectConfigItem {
+  tool: string;
+  path: string;
+  // null while the config has never been published.
+  revision: number | null;
+  content: string;
+}

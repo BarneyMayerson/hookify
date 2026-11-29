@@ -25,7 +25,6 @@ final class ConfigCatalog
             'phpstan' => ['path' => 'phpstan.neon', 'format' => 'text'],
             // oxlint accepts comments in its config, so it is not validated as strict JSON.
             'oxlint' => ['path' => '.oxlintrc.json', 'format' => 'text'],
-            'oxfmt' => ['path' => '.oxfmtrc.jsonc', 'format' => 'text'],
             'gitleaks' => ['path' => '.gitleaks.toml', 'format' => 'text'],
         ];
     }
@@ -41,9 +40,13 @@ final class ConfigCatalog
             ?? throw new InvalidArgumentException("Unknown config tool [{$tool}].");
     }
 
+    /**
+     * LF line endings and exactly one trailing newline. Form input arrives with the final
+     * newline stripped by the TrimStrings middleware, and config files should end with one.
+     */
     public static function normalize(string $content): string
     {
-        return str_replace("\r\n", "\n", $content);
+        return rtrim(str_replace("\r\n", "\n", $content), "\n")."\n";
     }
 
     public static function hash(string $content): string
