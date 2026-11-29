@@ -23,7 +23,7 @@ defineOptions({
 });
 
 const description =
-  'How to set up Hookify: create a project, pick checks, sync Git hooks with one command, and keep them up to date across your team.';
+  'How to set up Hookify: create a project, pick checks, sync Git hooks with one command, share tool configs, and keep everything up to date across your team.';
 
 // The outline is built from the h2/h3 headings (with an id) inside the article.
 const article = ref<HTMLElement | null>(null);
@@ -40,6 +40,12 @@ const syncOutput = `Hookify · my-project
   • oxfmt
 
 1 hook active.`;
+
+const configsOutput = `Hookify · configs
+✔ pint.json r1 is up to date
+✔ phpstan.neon r1 is up to date
+
+Configs are in sync.`;
 
 const hookFailure = `✔ pint
 ✖ phpstan
@@ -100,6 +106,10 @@ const missingTool = `✖ oxlint is not installed
           <code>sync</code> once in their own clone, and again after the checks change in the
           dashboard.
         </p>
+        <p>
+          To share tool configs such as <code>pint.json</code> or <code>phpstan.neon</code> as well,
+          see <a href="#configs" @click.prevent="goTo('configs')">configs</a>.
+        </p>
 
         <h2 id="cli">CLI</h2>
         <p>
@@ -156,6 +166,71 @@ const missingTool = `✖ oxlint is not installed
         <CodeBlock :code="hookFailure" />
         <p>To skip the hooks for a single commit, use <code>git commit --no-verify</code>.</p>
 
+        <h3 id="configs">configs</h3>
+        <p>
+          Fetches the tool configs published for your project and writes them into the root of your
+          repository: <code>pint.json</code>, <code>phpstan.neon</code>,
+          <code>.oxlintrc.json</code> and <code>.gitleaks.toml</code>. It is a separate command on
+          purpose: <code>sync</code> only manages hooks, while <code>configs</code> changes files
+          that git tracks. Nothing is staged or committed for you, so review the diff and commit it
+          yourself. Available since hookify-cli 0.4.0.
+        </p>
+        <CodeBlock code="HOOKIFY_TOKEN=hk_live_... npx hookify-cli configs" />
+        <CodeBlock :code="configsOutput" />
+        <p>
+          <code>r1</code> is the revision number: it grows every time you publish a change in the
+          dashboard. Every file is compared with the project's current revision and with all earlier
+          ones, so no state is kept locally and the result is the same for every teammate and in CI.
+          Line endings are ignored.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Local file</th>
+              <th>What happens</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Missing</td>
+              <td>Created.</td>
+            </tr>
+            <tr>
+              <td>Identical to the current revision</td>
+              <td>Left alone.</td>
+            </tr>
+            <tr>
+              <td>An unmodified older revision</td>
+              <td>Updated.</td>
+            </tr>
+            <tr>
+              <td>Anything else (edited by hand, or not from Hookify)</td>
+              <td>Reported as having local changes and <strong>skipped</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>
+            <code>--force</code> overwrites a file with local changes, after copying the old version
+            to <code>.git/hookify/backups/&lt;timestamp&gt;/</code>. That folder is inside
+            <code>.git</code>, so backups never show up in <code>git status</code>.
+          </li>
+          <li>
+            <code>--check</code> writes nothing and exits with an error if any config is missing,
+            outdated or changed locally. Use it in CI to catch configs that drifted.
+          </li>
+          <li>Without <code>--force</code>, it exits with an error when it skipped a file.</li>
+          <li>
+            Only a fixed list of file names in the repository root can be written. Anything else is
+            refused, and then nothing is written at all.
+          </li>
+          <li>
+            Unlike <code>sync</code>, it needs the network: there is no cache to fall back on. A
+            rejected token is handled the same way as in <code>sync</code>. It refuses to run in a
+            monorepo.
+          </li>
+        </ul>
+
         <h3 id="configuration">Configuration</h3>
         <table>
           <thead>
@@ -167,7 +242,7 @@ const missingTool = `✖ oxlint is not installed
           <tbody>
             <tr>
               <td><code>HOOKIFY_TOKEN</code></td>
-              <td>Required for <code>sync</code>. The project token.</td>
+              <td>Required for <code>sync</code> and <code>configs</code>. The project token.</td>
             </tr>
             <tr>
               <td><code>HOOKIFY_API</code></td>
@@ -183,6 +258,20 @@ const missingTool = `✖ oxlint is not installed
             <tr>
               <td><code>--verbose</code>, <code>-v</code></td>
               <td>Also print the command each check runs.</td>
+            </tr>
+            <tr>
+              <td><code>--check</code></td>
+              <td>
+                <code>configs</code> only. Report what differs and write nothing; exit with an error
+                if anything is missing, outdated or changed locally.
+              </td>
+            </tr>
+            <tr>
+              <td><code>--force</code></td>
+              <td>
+                <code>configs</code> only. Overwrite files with local changes, after a backup.
+                Cannot be combined with <code>--check</code>.
+              </td>
             </tr>
             <tr>
               <td><code>--version</code></td>
@@ -240,10 +329,33 @@ const missingTool = `✖ oxlint is not installed
 
         <h3 id="deleting-a-project">Deleting a project</h3>
         <p>
-          Deleting a project revokes its token. Hooks already installed keep running locally, since
-          they don't contact Hookify. The next <code>sync</code> reports that the project no longer
-          exists and removes them.
+          Deleting a project revokes its token and deletes its shared configs. Hooks already
+          installed keep running locally, since they don't contact Hookify. The next
+          <code>sync</code> reports that the project no longer exists and removes them.
         </p>
+
+        <h2 id="shared-configs">Shared configs</h2>
+        <p>
+          Open the project's <strong>Settings</strong> and choose <strong>Manage configs</strong>.
+          The page lists every config Hookify can share. Paste the content, press
+          <strong>Publish</strong>, and every developer gets it with
+          <code>npx hookify-cli configs</code>.
+        </p>
+        <ul>
+          <li>
+            Each publish creates a new revision. Publishing the same content again creates nothing.
+            <code>pint.json</code> must be valid JSON, and a config can be up to 64 KB.
+          </li>
+          <li>
+            Content is stored with LF line endings and exactly one trailing newline, so the file the
+            CLI writes may differ from what you pasted in that respect only.
+          </li>
+          <li>
+            <strong>Remove</strong> stops sharing a config and deletes its revision history. Files
+            already written to repositories stay where they are.
+          </li>
+          <li>Do not put secrets or tokens in a config: they are written into repositories.</li>
+        </ul>
 
         <h2 id="github-access">GitHub access</h2>
         <ul>
@@ -269,16 +381,16 @@ const missingTool = `✖ oxlint is not installed
           </li>
         </ul>
 
-        <h2 id="how-checks-work">How checks work</h2>
+        <h2 id="how-shared-configs-work">How shared configs work</h2>
         <p>
-          Users toggle ready-made checks on and off; there is deliberately no way to enter a custom
-          command. The catalog (<code>App\Support\ChecksCatalog</code>) is the single source of
-          truth for each check's command, its hook type and whether it needs something the project
-          doesn't ship with, such as a config file or an external binary like
-          <code>gitleaks</code>. A project's enabled checks are stored in
-          <code>project_rules</code>, and the <code>/api/v1/manifest</code> endpoint turns them into
-          a versioned JSON manifest that the CLI uses to write the hooks. A CLI that doesn't know
-          the manifest's schema version refuses to use it.
+          The files that can be shared come from a fixed catalog
+          (<code>App\Support\ConfigCatalog</code>): a list of tool ids mapped to file names in the
+          repository root. You edit the content, but there is no way to choose another name or path.
+          Every publish is stored as an immutable revision with a SHA-256 hash, and the
+          <code>/api/v1/configs</code> endpoint returns, for each config, its current revision, the
+          hash of that revision, the hashes of all earlier ones and the content. The CLI uses those
+          hashes to tell an outdated file from one edited by hand. The manifest is not affected, so
+          the installed hooks never fetch configs.
         </p>
 
         <h2 id="self-hosting">Self-hosting</h2>
@@ -296,6 +408,11 @@ const missingTool = `✖ oxlint is not installed
           removed automatically.
         </p>
         <p>
+          <code>configs</code> needs an instance that provides <code>/api/v1/configs</code>. Against
+          an older one it fails with “Configs request failed: 404” and changes nothing;
+          <code>sync</code> keeps working.
+        </p>
+        <p>
           Only point <code>HOOKIFY_API</code> at a server you trust: the server decides which
           commands the generated hooks run on your machine. See the
           <a href="https://github.com/BarneyMayerson/hookify" target="_blank" rel="noopener"
@@ -307,8 +424,13 @@ const missingTool = `✖ oxlint is not installed
         <h2 id="limitations">Known limitations</h2>
         <ul>
           <li>
-            Monorepos are not supported yet. <code>sync</code> stops when it finds more than one
-            manifest.
+            Monorepos are not supported yet. <code>sync</code> and <code>configs</code> stop when
+            they find more than one manifest.
+          </li>
+          <li>
+            <code>configs</code> writes only the fixed list of files in the repository root, has no
+            offline cache, and does not run from the installed hooks: run it by hand, or with
+            <code>--check</code> in CI.
           </li>
           <li>
             Hooks are installed into <code>.git/hooks</code>. If your repository sets
@@ -353,6 +475,15 @@ const missingTool = `✖ oxlint is not installed
         </p>
         <CodeBlock :code="missingTool" />
 
+        <h3 id="configs-skipped">configs says a file has local changes</h3>
+        <p>
+          The file in your repository matches none of the published revisions, so
+          <code>configs</code> left it alone. Look at what differs with <code>git diff</code>. If
+          your version should win, publish it in <strong>Manage configs</strong>. If the project's
+          version should win, run <code>npx hookify-cli configs --force</code>: your file is copied
+          to <code>.git/hookify/backups/</code> first.
+        </p>
+
         <h3 id="hooks-do-not-run">The hooks don't run</h3>
         <p>
           Check that <code>core.hooksPath</code> isn't set (<code>git config core.hooksPath</code>),
@@ -376,7 +507,14 @@ const missingTool = `✖ oxlint is not installed
             sanitized.
           </li>
           <li>
-            Generated hook scripts never contact Hookify. Only <code>sync</code> talks to the API.
+            Generated hook scripts never contact Hookify. Only <code>sync</code> and
+            <code>configs</code> talk to the API.
+          </li>
+          <li>
+            Shared config file names come from a fixed catalog and the CLI refuses any other path,
+            but the content is free text written by the project's owner, and some tools can load
+            extra code through their config. The CLI never overwrites local changes without
+            <code>--force</code> and never commits anything, so read the diff before you do.
           </li>
           <li>
             Hooks run commands on your machine at every commit, so use only a server you trust.

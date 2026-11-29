@@ -11,6 +11,26 @@ heading when it is deployed.
 
 ## Unreleased
 
+### Added
+
+- **Shared configs.** The project's Settings page links to a _Shared configs_ page (_Manage
+  configs_) where the owner publishes `pint.json`, `phpstan.neon`, `.oxlintrc.json` and
+  `.gitleaks.toml` once, so every developer gets the same files with `npx hookify-cli configs`.
+  Each publish creates an immutable revision; publishing identical content creates none. Content
+  is stored with LF line endings and exactly one trailing newline, `pint.json` must be valid JSON,
+  and a config is limited to 64 KB. Removing a config deletes its revision history, and so does
+  deleting the project. New tables: `project_configs` and `project_config_revisions`.
+- **`GET /api/v1/configs`.** Authenticated with the project token. For each published config, in
+  catalog order, it returns the path, the current revision, its hash, the hashes of all earlier
+  revisions and the content. The CLI uses the hashes to tell an outdated file from one edited by
+  hand. The manifest is unchanged. Needs hookify-cli 0.4.0 or later; older clients are not
+  affected.
+
+### Security
+
+- Shared config file names come from a fixed catalog, so no other file name or path can be
+  published or written. Only the owner of a project can publish or remove its configs.
+
 ## November 2026
 
 ### Added
