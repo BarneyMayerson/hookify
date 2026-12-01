@@ -11,6 +11,8 @@ heading when it is deployed.
 
 ## Unreleased
 
+## December 2026
+
 ### Added
 
 - **Shared configs.** The project's Settings page links to a _Shared configs_ page (_Manage
