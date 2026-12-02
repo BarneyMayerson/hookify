@@ -54,7 +54,10 @@ export interface GitHubRepository {
 
 export interface ProjectConfigItem {
   tool: string;
+  // The file name in use, or the tool's default while the config has never been published.
   path: string;
+  // Every file name the owner can choose from; the first one is the default.
+  paths: string[];
   // null while the config has never been published.
   revision: number | null;
   content: string;
