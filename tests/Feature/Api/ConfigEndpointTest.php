@@ -17,8 +17,8 @@ function cliAuthHeaders(string $projectToken): array
     return ['Authorization' => 'Bearer '.$projectToken];
 }
 
-describe('GET /api/v1/configs', function () {
-    it('returns current content, hash and earlier revision hashes', function () {
+describe('GET /api/v1/configs', function (): void {
+    it('returns current content, hash and earlier revision hashes', function (): void {
         [$project, $token] = Project::createWithToken(User::factory()->create(), 'Acme');
 
         (new PublishConfig)($project, 'pint', '{"preset":"laravel"}');
@@ -35,7 +35,7 @@ describe('GET /api/v1/configs', function () {
             ->assertJsonPath('configs.0.content', ConfigCatalog::normalize('{"preset":"psr12"}'));
     });
 
-    it('returns configs in catalog order', function () {
+    it('returns configs in catalog order', function (): void {
         [$project, $token] = Project::createWithToken(User::factory()->create(), 'Acme');
 
         (new PublishConfig)($project, 'gitleaks', 'title = "x"');
@@ -47,7 +47,29 @@ describe('GET /api/v1/configs', function () {
             ->assertJsonPath('configs.1.tool', 'gitleaks');
     });
 
-    it('does not leak configs of other projects', function () {
+    it('returns the chosen file name', function (): void {
+        [$project, $token] = Project::createWithToken(User::factory()->create(), 'Acme');
+
+        (new PublishConfig)($project, 'phpstan', 'level: 8', 'phpstan.neon.dist');
+
+        getJson('/api/v1/configs', cliAuthHeaders($token))
+            ->assertOk()
+            ->assertJsonPath('configs.0.tool', 'phpstan')
+            ->assertJsonPath('configs.0.path', 'phpstan.neon.dist');
+    });
+
+    it('falls back to the default name when the stored one left the catalog', function (): void {
+        [$project, $token] = Project::createWithToken(User::factory()->create(), 'Acme');
+
+        (new PublishConfig)($project, 'phpstan', 'level: 8');
+        $project->configs()->where('tool', 'phpstan')->update(['path' => 'removed.neon']);
+
+        getJson('/api/v1/configs', cliAuthHeaders($token))
+            ->assertOk()
+            ->assertJsonPath('configs.0.path', 'phpstan.neon');
+    });
+
+    it('does not leak configs of other projects', function (): void {
         [, $token] = Project::createWithToken(User::factory()->create(), 'Acme');
 
         (new PublishConfig)(Project::factory()->create(), 'pint', '{"preset":"laravel"}');

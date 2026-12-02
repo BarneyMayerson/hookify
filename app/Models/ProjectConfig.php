@@ -4,13 +4,25 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\ConfigCatalog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class ProjectConfig extends Model
+final class ProjectConfig extends Model
 {
+    /**
+     * The file name in use: the chosen one, or the tool's default when none was chosen
+     * (or the chosen one is no longer in the catalog).
+     */
+    public function effectivePath(): string
+    {
+        return $this->path !== null && ConfigCatalog::hasPath($this->tool, $this->path)
+            ? $this->path
+            : ConfigCatalog::defaultPath($this->tool);
+    }
+
     /**
      * @return BelongsTo<Project, $this>
      */

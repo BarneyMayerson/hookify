@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use LogicException;
 
+// Route::get('/configs', ConfigController::class);
 class ConfigController
 {
     public function __invoke(Request $request): JsonResponse
@@ -34,7 +35,7 @@ class ConfigController
 
                 return [
                     'tool' => $config->tool,
-                    'path' => ConfigCatalog::path($config->tool),
+                    'path' => $config->effectivePath(),
                     'revision' => $config->revision,
                     'hash' => $current->hash,
                     // Hashes of every earlier revision: lets the CLI tell "outdated" from "edited by hand".

@@ -28,7 +28,9 @@ class ProjectConfigController extends Controller
             'configs' => collect(ConfigCatalog::all())
                 ->map(fn (array $meta, string $tool): array => [
                     'tool' => $tool,
-                    'path' => $meta['path'],
+                    // The file names the owner can choose from, and the one in use.
+                    'paths' => array_keys($meta['paths']),
+                    'path' => $published->get($tool)?->effectivePath() ?? ConfigCatalog::defaultPath($tool),
                     'revision' => $published->get($tool)?->revision,
                     'content' => $published->get($tool)?->current->content ?? '',
                 ])
@@ -42,7 +44,7 @@ class ProjectConfigController extends Controller
         string $tool,
         PublishConfig $publish,
     ): RedirectResponse {
-        $publish($project, $tool, $request->validated('content'));
+        $publish($project, $tool, $request->validated('content'), $request->validated('path'));
 
         return back();
     }
@@ -59,7 +61,6 @@ class ProjectConfigController extends Controller
 
     private function authorizeOwner(Request $request, Project $project): void
     {
-        // Swap for your policy if the app has one.
         abort_unless($project->user_id === $request->user()?->id, 403);
     }
 }
