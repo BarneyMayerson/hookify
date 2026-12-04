@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import CodeBlock from '@/components/Docs/CodeBlock.vue';
 
-const missingTool = `✖ oxlint is not installed
-  Fix: npm install -D oxlint
-  Or disable this check in the Hookify dashboard and run: npx hookify-cli sync`;
-
+// Keep the output examples in sync with what hookify-cli really prints.
 const configsSkipped = `Hookify · configs
 ✔ pint.json r1 is up to date
 ! phpstan.neon has local changes.
@@ -12,13 +9,27 @@ const configsSkipped = `Hookify · configs
 ✖ 1 config skipped because of local changes.
   Review them, then run \`npx hookify-cli configs --force\`.`;
 
+const configsShadowed = `Hookify · configs
+✔ pint.json r1 is up to date
+✔ phpstan.neon r1 is up to date
+! phpstan.neon may not take effect: its tool has another config source.
+  Also found: phpstan.neon.dist
+  The tool reads only one of them. Remove the others; this command never deletes files.
+✖ 1 config may be ignored because of another config of the same tool.
+  Remove the extra files, then run \`npx hookify-cli configs --check\`.`;
+
 const configsForced = `Hookify · configs
 ✔ pint.json r1 is up to date
 ! phpstan.neon had local changes and was overwritten.
   Backup: /path/to/repo/.git/hookify/backups/2026-11-29T07-23-31-990Z/phpstan.neon
 
 Configs are in sync.`;
+
+const missingTool = `✖ oxlint is not installed
+  Fix: npm install -D oxlint
+  Or disable this check in the Hookify dashboard and run: npx hookify-cli sync`;
 </script>
+
 <template>
   <h2 id="troubleshooting">Troubleshooting</h2>
 
@@ -65,6 +76,22 @@ Configs are in sync.`;
     <code>.git/hookify/backups/</code> first, and the message tells you where:
   </p>
   <CodeBlock :code="configsForced" />
+
+  <h3 id="configs-shadowed">configs says a config may not take effect</h3>
+  <p>
+    The file was written, but the same tool has another source of its config next to it, and a tool
+    reads only one:
+  </p>
+  <CodeBlock :code="configsShadowed" />
+  <p>
+    The extra source is listed after “Also found”: another file name of the same tool, a
+    <code>"prettier"</code> key in <code>package.json</code>, or a
+    <code>GITLEAKS_CONFIG</code> variable. Remove it, or, if the other file name is the one your
+    repositories use, pick that name in <strong>Manage configs</strong> instead. You will see this
+    after the owner switches to another file name, because the old file stays.
+    <code>configs</code> never deletes files. Check the result with
+    <code>npx hookify-cli configs --check</code>.
+  </p>
 
   <h3 id="hooks-do-not-run">The hooks don't run</h3>
   <p>

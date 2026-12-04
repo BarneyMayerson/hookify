@@ -4,13 +4,6 @@ All notable changes to the Hookify web application (the dashboard and the API be
 [hookify.to](https://hookify.to)) are documented here. The command-line client has its own
 changelog in [hookify-cli](https://github.com/BarneyMayerson/hookify-cli).
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The application is
-deployed continuously and has no version numbers, so entries are grouped by the month they went
-live. Add a line under **Unreleased** in the same commit as the change, and move it under a dated
-heading when it is deployed.
-
-## Unreleased
-
 ## December 2026
 
 ### Added
@@ -27,11 +20,35 @@ heading when it is deployed.
   revisions and the content. The CLI uses the hashes to tell an outdated file from one edited by
   hand. The manifest is unchanged. Needs hookify-cli 0.4.0 or later; older clients are not
   affected.
+- **Choose the file name of a shared config.** For a tool that reads several file names the
+  _Shared configs_ page has a _File name_ selector, so the file is written under the name your
+  repositories already use. The choice is stored in a new `project_configs.path` column, and
+  `GET /api/v1/configs` returns it (the default name when none was chosen). Changing only the name
+  saves it without a new revision, and the page warns that repositories keep the file under the
+  old name. Non-default names need hookify-cli 0.5.0 or later; 0.4.0 refuses them.
+- **More names and tools.** PHPStan (`phpstan.neon`, `phpstan.neon.dist`, `phpstan.dist.neon`),
+  oxlint (`.oxlintrc.json`, `.oxlintrc.jsonc`), Prettier (`.prettierrc.json`, `.prettierrc`,
+  `.prettierrc.yaml`, `.prettierrc.yml`, `.prettierrc.json5`, `.prettierrc.toml`) and commitlint
+  (`.commitlintrc.json`, `.commitlintrc`, `.commitlintrc.yaml`, `.commitlintrc.yml`). Only formats
+  that tools read as data are offered.
+- **Documentation page** covers the file names, the warnings about other config sources and how
+  to fix them.
+
+### Changed
+
+- Content is validated as strict JSON by file name: `pint.json`, `.prettierrc.json` and
+  `.commitlintrc.json`. The other names are treated as text.
 
 ### Security
 
 - Shared config file names come from a fixed catalog, so no other file name or path can be
   published or written. Only the owner of a project can publish or remove its configs.
+- Configs that are executed as code (`eslint.config.js`, `prettier.config.js`,
+  `commitlint.config.js`, `oxlint.config.ts`, `rector.php` and the like) are deliberately not
+  offered, because they would run on every developer's machine. A test fails if such a name is
+  added to the catalog.
+- The chosen file name must belong to the tool; anything else is rejected with a validation
+  error and nothing is saved.
 
 ## November 2026
 

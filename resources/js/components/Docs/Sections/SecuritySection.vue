@@ -11,9 +11,10 @@
       <code>configs</code> talk to the API.
     </li>
     <li>
-      Shared config file names come from a fixed catalog and the CLI refuses any other path, but the
-      content is free text written by the project's owner, and some tools can load extra code
-      through their config. The CLI never overwrites local changes without
+      Shared config file names come from a fixed catalog that lists data formats only, never a
+      config that is executed as code such as <code>eslint.config.js</code>, and the CLI refuses any
+      other name for a tool. The content is still free text written by the project's owner, and some
+      tools can load extra code through their config. The CLI never overwrites local changes without
       <code>--force</code> and never commits anything, so read the diff before you do.
     </li>
     <li>Hooks run commands on your machine at every commit, so use only a server you trust.</li>

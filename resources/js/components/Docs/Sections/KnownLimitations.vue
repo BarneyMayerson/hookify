@@ -6,9 +6,11 @@
       find more than one manifest.
     </li>
     <li>
-      <code>configs</code> writes only the fixed list of files in the repository root, has no
-      offline cache, and does not run from the installed hooks: run it by hand, or with
-      <code>--check</code> in CI.
+      <code>configs</code> writes only the file names it knows for each tool, in the repository
+      root, has no offline cache, and does not run from the installed hooks: run it by hand, or with
+      <code>--check</code> in CI. Its warning about other config sources is best effort: it does not
+      read a <code>"prettier"</code> key in <code>package.yaml</code>, and it sees only the
+      environment it runs in.
     </li>
     <li>
       Hooks are installed into <code>.git/hooks</code>. If your repository sets

@@ -18,7 +18,7 @@ HOOKIFY_TOKEN=hk_live_... npx hookify-cli sync
 
 The CLI fetches the project's configuration and writes the matching `pre-commit` and `commit-msg` hooks into `.git/hooks`. Change the checks in the dashboard, run `sync` again, and every developer gets the same setup. The dashboard shows when each project last synced.
 
-Shared tool configs work the same way. Publish them once under the project's settings (**Manage configs**), and each developer writes them into their repository with `npx hookify-cli configs`. The CLI compares every file with the published revisions, skips files that were edited by hand and backs up anything it overwrites; see the [hookify-cli docs](https://github.com/BarneyMayerson/hookify-cli) for the flags.
+Shared tool configs work the same way. Publish them once under the project's settings (**Manage configs**), choose the file name your repositories use when a tool reads several, and each developer writes them into their repository with `npx hookify-cli configs`. The CLI compares every file with the published revisions, skips files that were edited by hand, backs up anything it overwrites and warns when another config of the same tool could take precedence; see the [hookify-cli docs](https://github.com/BarneyMayerson/hookify-cli) for the flags.
 
 ## Why
 
@@ -39,11 +39,13 @@ A project's enabled checks live in `project_rules`. The `/api/v1/manifest` endpo
 
 ## How shared configs work
 
-`App\Support\ConfigCatalog` is the single source of truth for the files that can be shared: a fixed list of tool ids mapped to file names in the repository root (`pint.json`, `phpstan.neon`, `.oxlintrc.json`, `.gitleaks.toml`). The owner can edit the content of these files, but there is no way to choose another file name or path.
+`App\Support\ConfigCatalog` is the single source of truth for the files that can be shared: for each tool id, the file names the tool reads in the repository root, each with the format used to validate it (`pint.json`; `phpstan.neon`, `phpstan.neon.dist` or `phpstan.dist.neon`; `.oxlintrc.json` or `.oxlintrc.jsonc`; `.gitleaks.toml`; the `.prettierrc*` and `.commitlintrc*` variants that are plain JSON, YAML or TOML). The first name of a tool is its default.
+
+Only formats that tools read as data are listed. A config that is executed as code (`eslint.config.js`, `prettier.config.js`, `oxlint.config.ts`, `rector.php`) must never be added, and a test guards that. The owner edits the content and, for a tool with several names, picks one of the listed names per project; the choice is stored in `project_configs.path`. There is no way to enter another name or path. hookify-cli carries its own copy of the table, because it never trusts the server for what it may write, so the two must change together; both repositories pin the table in a test. A project that picks a non-default name needs hookify-cli 0.5.0 or later.
 
 Every publish creates an immutable revision in `project_config_revisions`; `project_configs` holds the current revision number. Publishing identical content creates nothing new. Content is stored with LF line endings and exactly one trailing newline, and each revision keeps a SHA-256 hash of it.
 
-The `/api/v1/configs` endpoint, authenticated with the project token like the manifest, returns for each config its path, current revision, the hash of that revision, the hashes of all earlier revisions and the content. The CLI uses the hashes to tell an outdated file from one edited by hand, so it needs no state of its own and works the same for every teammate and in CI. The manifest is not affected, so the hooks themselves never fetch configs.
+The `/api/v1/configs` endpoint, authenticated with the project token like the manifest, returns for each config its file name, current revision, the hash of that revision, the hashes of all earlier revisions and the content. The CLI uses the hashes to tell an outdated file from one edited by hand, so it needs no state of its own and works the same for every teammate and in CI. The manifest is not affected, so the hooks themselves never fetch configs.
 
 ## Local development
 
@@ -95,7 +97,7 @@ A production `Dockerfile` is included as a starting point.
 - If you lose a project token, regenerate it in the project settings; the old one stops working immediately.
 - Hook commands come only from the fixed catalog, never from user input. A project's name is the only free text that ends up in a generated hook, and the CLI sanitizes it.
 - The hooks run commands on developers' machines at every commit, so the manifest endpoint is a sensitive surface. If you run your own instance, keep it up to date and behind HTTPS.
-- Shared configs: file names come only from the fixed catalog and the CLI refuses anything else, but the file contents are free text written by the project's owner and delivered to developers' machines. Some tools can load extra code through their config (PHPStan, for example), so only point the CLI at an instance you trust. Only the owner can publish or remove configs, the CLI never overwrites local changes without `--force` (and keeps a backup when it does), and nothing is committed for you. The dashboard warns against storing secrets in configs.
+- Shared configs: file names come only from the fixed catalog, which lists data formats only (never a config that is executed as code), and the CLI refuses any other name for a tool, but the file contents are free text written by the project's owner and delivered to developers' machines. Some tools can load extra code through their config (PHPStan, for example), so only point the CLI at an instance you trust. Only the owner can publish or remove configs, the CLI never overwrites local changes without `--force` (and keeps a backup when it does), and nothing is committed for you. The dashboard warns against storing secrets in configs.
 - Sign-in requests only the GitHub scope `user:email`. Listing your private repositories needs the broader `repo` scope, because GitHub OAuth Apps have no read-only scope for them. Hookify asks for it only when you press "Include private repositories" in the repository picker, and uses it only to list your repositories.
 - Your GitHub access token is stored encrypted and is never sent to the browser. Hookify also records which scopes GitHub actually granted, and forgets a token as soon as GitHub rejects it. You can revoke the access at any time in your GitHub settings under Applications.
 

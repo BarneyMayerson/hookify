@@ -31,7 +31,8 @@
         <td><code>--check</code></td>
         <td>
           <code>configs</code> only. Report what differs and write nothing; exit with an error if
-          anything is missing, outdated or changed locally.
+          anything is missing, outdated, changed locally or shadowed by another config of the same
+          tool.
         </td>
       </tr>
       <tr>
