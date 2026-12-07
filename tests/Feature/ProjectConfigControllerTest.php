@@ -11,7 +11,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
 
-describe('projects.configs', function () {
+describe('Project config controller', function () {
     it('redirects guests away from the page', function () {
         [$project] = Project::createWithToken(User::factory()->create(), 'Acme');
 
@@ -27,7 +27,7 @@ describe('projects.configs', function () {
             ->get(route('projects.configs.index', $project))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('projects/Configs')
+                ->component('Projects/Configs')
                 ->where('project.name', 'Acme')
                 ->where('maxBytes', ConfigCatalog::MAX_BYTES)
                 ->has('configs', count(ConfigCatalog::all()))
