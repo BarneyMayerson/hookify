@@ -90,8 +90,8 @@ const configsShadowed = `Hookify · configs
 
   <p>
     Every file is compared with the project's current revision and with all earlier ones, so no
-    state is kept locally and the result is the same for every teammate and in CI. Line endings are
-    ignored.
+    state is kept locally and the result is the same for every teammate and in CI. Line endings and
+    the number of trailing newlines are ignored.
   </p>
   <table>
     <thead>

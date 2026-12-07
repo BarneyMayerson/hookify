@@ -51,9 +51,29 @@ describe('ConfigCatalog', function () {
             ->and(ConfigCatalog::hasPath('unknown', 'pint.json'))->toBeFalse();
     });
 
-    it('rejects an unknown tool when asking for its paths', function (): void {
+    it('rejects an unknown tool when asking for its paths', function () {
         expect(fn () => ConfigCatalog::paths('eslint'))->toThrow(InvalidArgumentException::class);
     });
+
+    it('normalizes and hashes exactly like hookify-cli', function (string $input, string $expected, string $hash): void {
+        // The same vectors are pinned in hookify-cli (test/configs-plan.test.js). They must pass
+        // unchanged on both sides, or the two implementations have drifted.
+        expect(ConfigCatalog::normalize($input))->toBe($expected)
+            ->and(ConfigCatalog::hash($input))->toBe($hash);
+    })->with([
+        'no trailing newline' => ['a', "a\n", '87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7'],
+        'one trailing newline' => ["a\n", "a\n", '87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7'],
+        'extra trailing newlines' => ["a\n\n\n", "a\n", '87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7'],
+        'empty' => ['', "\n", '01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b'],
+        'only newlines' => ["\n\n", "\n", '01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b'],
+        'CRLF' => ["a\r\nb\r\n", "a\nb\n", '911169ddaaf146aff539f58c26c489af3b892dff0fe283c1c264c65ae5aa59a2'],
+        'CRLF with extra trailing newlines' => ["a\r\nb\r\n\r\n\r\n", "a\nb\n", '911169ddaaf146aff539f58c26c489af3b892dff0fe283c1c264c65ae5aa59a2'],
+        'inner blank lines are kept' => ["a\n\nb", "a\n\nb\n", '770423513bd0765c18e500000baec91976bcd8267a245437b32572665c6ac370'],
+        'trailing spaces are kept' => ["  a  \n", "  a  \n", '6baa90aeed94857b310dc08d43fcb8d3452b6fa24eb7ea5f6d65797f02f7b42a'],
+        'space-only last line is kept' => ["a \n \n", "a \n \n", 'a7e7834cee1bde10a7d5cabd01c2bfc5e63bda2f339fa897bb043a0240ada7e0'],
+        'lone CR is not a line ending' => ["a\r", "a\r\n", '8e4621379786ef42a4fec155cd525c291dd7db3c1fde3478522f4f61c03fd1bd'],
+        'non-ASCII' => ["é\n", "é\n", 'edd3a863872a04239eb29ad4bc12fc892b3d4ae57cc7e786a3697816f8e141c2'],
+    ]);
 
     it('validates JSON only for JSON file names', function (): void {
         ConfigCatalog::assertPublishable('prettier', '.prettierrc', 'semi: false');
