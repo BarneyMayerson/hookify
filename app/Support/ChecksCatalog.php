@@ -34,7 +34,7 @@ final class ChecksCatalog
      * configuration error, not a style finding.
      *
      * requiresBinary=true — the check isn't part of the project's
-     * node_modules/vendor; it's a standalone binary (e.g. a Go program)
+     * node_modules/vendor; it's a standalone binary (e.g. a Go or Rust program)
      * that has to be installed on the system by hand — unlike
      * pint/oxlint/oxfmt, which are guaranteed available via composer/npm
      * on any project on this stack. That's exactly why such checks aren't
@@ -69,6 +69,49 @@ final class ChecksCatalog
                 'hook' => 'pre-commit',
                 'requiresConfig' => false,
                 'requiresBinary' => false,
+            ],
+            // Mago is one Rust binary with three tools that share one mago.toml. They are three
+            // independent checks, so a team can enable only the ones it wants. The Composer
+            // package is a thin wrapper that downloads the binary on its first run, which must
+            // not happen inside a commit, so it has to be installed on the machine beforehand.
+            // Not the same formatter rules as Pint: enabling both makes some code fail one of them.
+            'mago-lint' => [
+                'label' => 'Mago — lint',
+                'ecosystem' => 'php',
+                // Staged files only. The severity that fails the commit comes from mago.toml
+                // (`minimum-fail-level`, "error" by default), so warnings do not block.
+                'command' => 'mago lint --staged',
+                'tier' => 'secondary',
+                'default' => false,
+                'hook' => 'pre-commit',
+                // Works with Mago's default rules, so no config is needed to run.
+                'requiresConfig' => false,
+                'requiresBinary' => true,
+            ],
+            'mago-fmt' => [
+                'label' => 'Mago — format',
+                'ecosystem' => 'php',
+                // The configured source paths, not only the staged files: --check cannot be
+                // combined with --staged, and --staged would rewrite what gets committed.
+                'command' => 'mago fmt --check',
+                'tier' => 'secondary',
+                'default' => false,
+                'hook' => 'pre-commit',
+                // Without mago.toml there are no source paths, so it silently checks nothing.
+                'requiresConfig' => true,
+                'requiresBinary' => true,
+            ],
+            'mago-analyze' => [
+                'label' => 'Mago — analyze',
+                'ecosystem' => 'php',
+                'command' => 'mago analyze --staged',
+                'tier' => 'secondary',
+                'default' => false,
+                'hook' => 'pre-commit',
+                // Without mago.toml the analyzer does not know the classes of files that are not
+                // staged and reports errors for valid code.
+                'requiresConfig' => true,
+                'requiresBinary' => true,
             ],
             'oxlint' => [
                 'label' => 'OXC — oxlint',
