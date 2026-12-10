@@ -10,7 +10,11 @@ const faq = [
   },
   {
     q: 'Which languages are supported?',
-    a: 'You can enable PHP checks, JS/TS checks and universal checks that are not tied to a language.',
+    a: 'PHP: Laravel Pint, PHPStan and Mago. JS/TS: oxlint, oxfmt, ESLint and Prettier. Universal: gitleaks for secret scanning and commitlint for commit messages. If a tool you use is missing, open an "Add stack" issue on GitHub.',
+  },
+  {
+    q: 'Do I have to install the tools myself?',
+    a: 'Tools that belong to your project (Pint, PHPStan, oxlint, ESLint and the like) come from your own Composer or npm dependencies. gitleaks and Mago are standalone binaries, so they are not enabled by default: install them on your machine first. The hook checks before every commit and tells you exactly what is missing.',
   },
   {
     q: 'Is Hookify open source?',
