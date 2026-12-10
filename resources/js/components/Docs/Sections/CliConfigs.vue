@@ -85,7 +85,9 @@ const configsShadowed = `Hookify · configs
     offered. Configs that are executed as code (<code>eslint.config.js</code>,
     <code>prettier.config.js</code>, <code>commitlint.config.js</code>,
     <code>oxlint.config.ts</code> and the like) are deliberately not supported: they would run on
-    every developer's machine.
+    every developer's machine. <code>mago.toml</code> is not offered either, although it is plain
+    TOML: it can declare programs for Mago to start (<code>extension-hosts</code>), which is the
+    same risk.
   </p>
 
   <p>

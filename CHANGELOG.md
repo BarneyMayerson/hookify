@@ -8,6 +8,16 @@ changelog in [hookify-cli](https://github.com/BarneyMayerson/hookify-cli).
 
 ### Added
 
+- **Mago checks.** Three independent secondary PHP checks: `mago lint --staged`, `mago fmt --check`
+  and `mago analyze --staged` (ids `mago-lint`, `mago-fmt`, `mago-analyze`). Mago is a standalone
+  binary, so they are never enabled by default and the dashboard shows _Needs extra setup_.
+  `mago-fmt` and `mago-analyze` are marked as needing a config file: without `mago.toml` the
+  formatter checks nothing and the analyzer reports errors for valid code. The hook needs the
+  `mago` binary on the `PATH`; the Composer wrapper is not enough. hookify-cli 0.6.0 or later is
+  recommended: it gives the install hint and reports a missing tool once even when several checks
+  use it. Older clients still run the checks.
+- **Documentation page, README and landing page** cover Mago and the checks that need a binary
+  on the `PATH`.
 - **Shared configs.** The project's Settings page links to a _Shared configs_ page (_Manage
   configs_) where the owner publishes `pint.json`, `phpstan.neon`, `.oxlintrc.json` and
   `.gitleaks.toml` once, so every developer gets the same files with `npx hookify-cli configs`.
@@ -41,6 +51,8 @@ changelog in [hookify-cli](https://github.com/BarneyMayerson/hookify-cli).
 
 ### Security
 
+- `mago.toml` is deliberately not offered as a shared config. A `[extension-hosts.*]` table with a
+  `command` makes Mago start that program, so the file is not plain data.
 - Shared config file names come from a fixed catalog, so no other file name or path can be
   published or written. Only the owner of a project can publish or remove its configs.
 - Configs that are executed as code (`eslint.config.js`, `prettier.config.js`,

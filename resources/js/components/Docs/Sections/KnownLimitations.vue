@@ -18,6 +18,10 @@
       won't run until you remove the setting.
     </li>
     <li>
+      Mago has to be a standalone binary on the <code>PATH</code>. A Composer-only install
+      (<code>vendor/bin/mago</code>) is not found by the hook.
+    </li>
+    <li>
       Hooks are POSIX <code>sh</code> scripts. On Windows they run through the <code>sh</code> that
       comes with Git for Windows.
     </li>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CodeBlock from '@/components/Docs/CodeBlock.vue';
+import { useDocsNavigation } from '@/composables/useDocsNavigation';
 
 // Keep the output examples in sync with what hookify-cli really prints.
 const configsSkipped = `Hookify · configs
@@ -28,6 +29,8 @@ Configs are in sync.`;
 const missingTool = `✖ oxlint is not installed
   Fix: npm install -D oxlint
   Or disable this check in the Hookify dashboard and run: npx hookify-cli sync`;
+
+const goTo = useDocsNavigation();
 </script>
 
 <template>
@@ -62,6 +65,13 @@ const missingTool = `✖ oxlint is not installed
     <code>sync</code> again.
   </p>
   <CodeBlock :code="missingTool" />
+  <p>
+    gitleaks and Mago are not project dependencies: install them on your machine and keep them on
+    the <code>PATH</code>. See
+    <a href="#binary-checks" @click.prevent="goTo('binary-checks')"
+      >checks that need a binary on your PATH</a
+    >.
+  </p>
 
   <h3 id="configs-skipped">configs says a file has local changes</h3>
   <p>

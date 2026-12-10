@@ -4,6 +4,7 @@
     <li>Node.js ≥ 20</li>
     <li>Git</li>
     <li>A Hookify account and project</li>
+    <li>gitleaks or Mago on your <code>PATH</code>, only if you enable those checks</li>
   </ul>
 
   <p>
